@@ -1,7 +1,7 @@
 # ui-anything
 
 [![CI](https://github.com/skeletorflet/ui-anything/actions/workflows/ci.yml/badge.svg)](https://github.com/skeletorflet/ui-anything/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/ui-anything.svg)](https://www.npmjs.com/package/ui-anything)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20.11-339933.svg)](package.json)
 
@@ -307,7 +307,7 @@ numbers.
 git clone https://github.com/skeletorflet/ui-anything
 cd ui-anything
 npm install
-npm test                      # 65 tests, including a real Playwright + axe run
+npm test                      # 70 tests, including a real Playwright + axe run
 node bin/ui-anything.mjs gate --checks tokens    # gate the fixtures
 ```
 

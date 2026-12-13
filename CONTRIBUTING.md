@@ -9,7 +9,7 @@ npm install
 npm test
 ```
 
-`npm test` runs 67 tests. The browser tests boot a fixture app and exercise
+`npm test` runs 70 tests. The browser tests boot a fixture app and exercise
 Playwright + axe for real; if no Chromium build is available they skip with a
 reason instead of failing.
 
