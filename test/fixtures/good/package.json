@@ -1,0 +1,9 @@
+{
+  "name": "ui-anything-fixture-good",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The same page after the loop: tokens, accessible, composited motion.",
+  "scripts": {
+    "dev": "node server.mjs"
+  }
+}

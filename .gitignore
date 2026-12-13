@@ -1,0 +1,20 @@
+node_modules/
+*.log
+.DS_Store
+.ui/gate/screenshots/
+.ui/gate/*.json
+test/fixtures/**/.ui/
+coverage/
+dist/
+.tmp/
+.env
+.env.*
+!.env.example
+
+# Harness assets installed into *this* repo by `ui-anything setup --scope project`.
+# (In a frontend project you may want to commit them; this repo is the tool.)
+.claude/
+.pi/
+.opencode/
+.codex/
+.ui/

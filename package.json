@@ -1,0 +1,93 @@
+{
+  "name": "ui-anything",
+  "version": "0.1.0",
+  "description": "Harness-agnostic UI/UX upgrade loop for coding agents: scouts, audits, plans, implements, and gates every change with measurable checks. Works with Pi, Claude Code, OpenCode and Codex.",
+  "keywords": [
+    "pi-package",
+    "ui",
+    "ux",
+    "design-system",
+    "accessibility",
+    "a11y",
+    "playwright",
+    "axe",
+    "agents",
+    "claude-code",
+    "codex",
+    "opencode",
+    "pi",
+    "gate"
+  ],
+  "license": "MIT",
+  "author": "skeletorflet",
+  "type": "module",
+  "bin": {
+    "ui-anything": "bin/ui-anything.mjs"
+  },
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./gate": "./src/gate/index.mjs",
+    "./protocol": "./src/protocol.mjs",
+    "./plan": "./src/plan.mjs",
+    "./detect": "./src/detect.mjs",
+    "./agents": "./src/agents/run.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "agents/",
+    "skills/",
+    "prompts/",
+    "extensions/",
+    "templates/",
+    "docs/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/pi/ui-anything.ts"
+    ],
+    "skills": [
+      "./skills/ui-anything"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/*.test.mjs",
+    "gate": "node bin/ui-anything.mjs gate",
+    "doctor": "node bin/ui-anything.mjs doctor",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "playwright": "^1.49.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skeletorflet/ui-anything.git"
+  },
+  "bugs": {
+    "url": "https://github.com/skeletorflet/ui-anything/issues"
+  },
+  "homepage": "https://github.com/skeletorflet/ui-anything#readme"
+}

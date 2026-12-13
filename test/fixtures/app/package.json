@@ -1,0 +1,10 @@
+{
+  "name": "ui-anything-fixture",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Intentionally flawed static page used to prove the gate fails, then passes.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node -e \"process.exit(0)\""
+  }
+}

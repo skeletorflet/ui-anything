@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (node ${{ matrix.node }} · ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Browser checks are exercised for real on Linux; other jobs skip them
+      # when a Chromium build is unavailable (the gate reports SKIP loudly).
+      - name: Install Chromium (Linux)
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+
+      - name: Unit + integration tests
+        run: npm test
+        env:
+          NO_COLOR: "1"
+
+      - name: Smoke the CLI
+        run: |
+          node bin/ui-anything.mjs version
+          node bin/ui-anything.mjs help
+          node bin/ui-anything.mjs doctor
+        env:
+          NO_COLOR: "1"
+
+  package:
+    name: packaged install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Pack and install globally
+        run: |
+          npm pack --silent
+          npm i -g ./ui-anything-*.tgz
+          ui-anything version
+          ui-anything help
+      - name: Setup into a scratch project
+        run: |
+          mkdir -p /tmp/scratch && cd /tmp/scratch
+          git init -q
+          printf '{"name":"scratch","private":true}' > package.json
+          ui-anything setup --harness claude,pi --scope project --verbose
+          test -f .claude/agents/ui-scout.md
+          test -f .pi/agents/ui-scout.md
+          test -f .pi/skills/ui-anything/SKILL.md
+          test -f .pi/extensions/ui-anything.ts
+          grep -q "ui-anything:start" AGENTS.md
+          ui-anything setup --harness claude,pi --scope project --uninstall
+          test ! -f .claude/agents/ui-scout.md
