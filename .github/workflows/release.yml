@@ -48,7 +48,13 @@ jobs:
 
       - name: Publish
         if: github.event_name == 'push' || inputs.dry-run == false
-        run: npm publish --provenance --access public
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "ui-anything@$VERSION" version >/dev/null 2>&1; then
+            echo "ui-anything@$VERSION is already published — nothing to do."
+            exit 0
+          fi
+          npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
