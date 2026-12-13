@@ -149,15 +149,12 @@ export async function withServer(options, fn) {
   };
 
   try {
+    // Only two sources of truth: the configured URL, and URLs the child process
+    // actually printed. Never a list of "common ports" — on a developer machine
+    // 3000/5173 are frequently another app, and auditing the wrong app produces
+    // confident, wrong numbers.
     const discovered = new Set();
     if (configuredUrl) discovered.add(configuredUrl);
-    discovered.add("http://localhost:3000");
-    discovered.add("http://127.0.0.1:3000");
-    discovered.add("http://localhost:5173");
-    discovered.add("http://localhost:8080");
-    discovered.add("http://localhost:4321");
-    discovered.add("http://localhost:8000");
-    discovered.add("http://localhost:4173");
 
     const deadline = Date.now() + timeoutMs;
     /** @type {string | null} */
@@ -179,6 +176,7 @@ export async function withServer(options, fn) {
     }
 
     if (!liveUrl) {
+      const seen = [...discovered];
       return {
         result: null,
         url: null,
@@ -186,8 +184,11 @@ export async function withServer(options, fn) {
         reason:
           child.exitCode != null
             ? `dev server exited with code ${child.exitCode} before answering`
-            : `dev server did not answer within ${Math.round(timeoutMs / 1000)}s`,
-        hint: `command: ${command}`,
+            : `dev server did not answer at ${seen.join(", ") || "(no URL)"} within ${Math.round(timeoutMs / 1000)}s`,
+        hint:
+          seen.length === 0
+            ? `command: ${command} — the server printed no URL. Set gate.url in .ui/project.json.`
+            : `command: ${command} — set gate.url in .ui/project.json to the exact URL this server serves.`,
         output: tail(output, 4000),
       };
     }
