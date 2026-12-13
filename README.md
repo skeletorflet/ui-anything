@@ -1,7 +1,6 @@
 # ui-anything
 
 [![CI](https://github.com/skeletorflet/ui-anything/actions/workflows/ci.yml/badge.svg)](https://github.com/skeletorflet/ui-anything/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/ui-anything.svg)](https://www.npmjs.com/package/ui-anything)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20.11-339933.svg)](package.json)
@@ -12,7 +11,7 @@ Scout the stack → audit with numbers → plan atomic tasks → implement one a
 Works with **Pi**, **Claude Code**, **OpenCode**, and **Codex**, because the agents never talk to each other: they read and write files in `.ui/`.
 
 ```bash
-npm i -g ui-anything
+npm i -g ui-anything     # from the registry (or `npm link` from a checkout)
 ui-anything setup
 ui-anything gate                     # what does this UI actually measure?
 ui-anything run "make it feel premium" --yes
@@ -46,7 +45,13 @@ Scout → Auditor → Planner → ┌─ Implementer → Gate ─┐* → final 
 ## Install
 
 ```bash
+# published package
 npm i -g ui-anything
+
+# or from a checkout — `npm link` keeps the global command on the current code,
+# which also lets the gate reuse the repo's playwright/axe-core
+git clone https://github.com/skeletorflet/ui-anything
+cd ui-anything && npm install && npm link
 
 ui-anything setup                  # auto-detects installed harnesses, user scope
 ui-anything setup --scope project   # or vendor it into this repo for the team

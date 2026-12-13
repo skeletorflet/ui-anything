@@ -9,6 +9,13 @@ npm install
 npm test
 ```
 
+To make the CLI available everywhere while you work on it:
+
+```bash
+npm link        # global `ui-anything` follows the working tree
+npm rm -g ui-anything   # undo
+```
+
 `npm test` runs 70 tests. The browser tests boot a fixture app and exercise
 Playwright + axe for real; if no Chromium build is available they skip with a
 reason instead of failing.
