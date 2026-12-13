@@ -80,7 +80,12 @@ test("browser checks catch real accessibility and console failures", { skip, tim
 
     assert.equal(byId.a11y.status, "fail");
     const rules = new Set(byId.a11y.findings.map((finding) => finding.rule));
-    assert.ok(rules.has("axe:image-alt"), `expected image-alt, got ${[...rules].join(",")}`);
+    const diagnostic = JSON.stringify({
+      rules: [...rules],
+      axe: byId.a11y.details,
+      findings: byId.a11y.findings.slice(0, 3).map((finding) => finding.message),
+    }).slice(0, 700);
+    assert.ok(rules.has("axe:image-alt"), `expected image-alt. ${diagnostic}`);
     assert.ok(rules.has("axe:button-name") || rules.has("axe:label"), "expected a naming violation");
     assert.equal(byId.console.status, "fail");
     assert.equal(byId.dom.status, "fail");

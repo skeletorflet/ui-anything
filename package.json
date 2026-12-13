@@ -61,10 +61,11 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "test": "node --test --test-reporter=spec test/*.test.mjs",
+    "test": "node test/run.mjs",
     "gate": "node bin/ui-anything.mjs gate",
     "doctor": "node bin/ui-anything.mjs doctor",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "test:glob": "node --test --test-reporter=spec \"test/*.test.mjs\""
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",

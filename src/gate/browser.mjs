@@ -135,12 +135,16 @@ export function mapBrowserChecks(report, gate, durationMs = 0) {
   const failedRoutes = /** @type {any[]} */ (report?.routes ?? []).filter((route) => !route || !route.ok);
 
   for (const route of failedRoutes) {
-    findings.console.push({
-      severity: "error",
+    const finding = {
+      severity: /** @type {const} */ ("error"),
       rule: "navigation",
       message: `${route?.route ?? "?"} did not load: ${route?.error ?? "unknown error"}`,
       help: "The gate could not reach the page. Start the dev server or fix the URL in .ui/project.json.",
-    });
+    };
+    findings.console.push(finding);
+    findings.dom.push(finding);
+    findings.a11y.push(finding);
+    findings.fps.push(finding);
   }
 
   /* console ---------------------------------------------------------------- */
@@ -279,6 +283,15 @@ export function mapBrowserChecks(report, gate, durationMs = 0) {
     }
   }
   const axeAvailable = routes.some((route) => route.axe?.available);
+  if (!axeAvailable) {
+    const reason = routes.find((route) => route.axe)?.axe?.reason ?? "axe-core could not be injected";
+    findings.a11y.push({
+      severity: "error",
+      rule: "axe-unavailable",
+      message: `accessibility was not measured: ${reason}`,
+      help: "npm i -D axe-core. A skipped a11y check is never a pass.",
+    });
+  }
 
   /* fps -------------------------------------------------------------------- */
   const fpsSamples = routes.map((route) => route.fps).filter((fps) => fps && !fps.error);
