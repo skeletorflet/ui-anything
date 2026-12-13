@@ -66,6 +66,29 @@ function devCommandFor(command, cwd) {
 }
 
 /**
+ * Wait for a child process to actually exit, or give up after a timeout.
+ * @param {import("node:child_process").ChildProcess} child
+ * @param {number} timeoutMs
+ */
+function waitForExit(child, timeoutMs) {
+  if (child.exitCode != null || child.signalCode != null) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    child.once("close", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.once("exit", () => {
+      // `close` follows once stdio is drained; exit is enough of a signal here.
+      setTimeout(() => {
+        clearTimeout(timer);
+        resolve();
+      }, 150);
+    });
+  });
+}
+
+/**
  * Run `fn(url)` with a live server. If a server is already answering at the
  * configured URL it is reused and left alone.
  *
@@ -137,7 +160,7 @@ export async function withServer(options, fn) {
   child.stdout?.on("data", onChunk);
   child.stderr?.on("data", onChunk);
 
-  const cleanup = () => {
+  const cleanup = async () => {
     killTree(child);
     if (process.platform !== "win32" && child.pid) {
       try {
@@ -146,6 +169,9 @@ export async function withServer(options, fn) {
         /* ignore */
       }
     }
+    // Windows releases the process working directory a moment after the kill;
+    // returning before that makes the caller's temp-dir cleanup fail with EBUSY.
+    await waitForExit(child, 5000);
   };
 
   try {
@@ -197,7 +223,7 @@ export async function withServer(options, fn) {
     const result = await fn(liveUrl);
     return { result, url: liveUrl, reused: false, output: tail(output, 4000) };
   } finally {
-    cleanup();
+    await cleanup();
     // Give the OS a beat to release the port before the next check reuses it.
     await new Promise((resolve) => setTimeout(resolve, 300));
   }

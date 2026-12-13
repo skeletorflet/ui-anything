@@ -18,9 +18,18 @@ export function copyFixture(name) {
   return dir;
 }
 
-/** @param {string} dir */
+/**
+ * Remove a temp fixture. Windows can keep a directory locked for a few hundred
+ * milliseconds after a child process dies (the dev server's cwd), so retry
+ * instead of failing a passing test on cleanup.
+ * @param {string} dir
+ */
 export function removeDir(dir) {
-  fs.rmSync(dir, { recursive: true, force: true });
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  } catch {
+    /* temp directory: leaked, but never a test signal */
+  }
 }
 
 /** Strip ANSI escapes so assertions do not depend on terminal detection. */
