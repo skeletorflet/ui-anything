@@ -116,3 +116,29 @@ argv length limits, Windows `.cmd` quoting, and injectable shell metacharacters.
 | Dev server uses a weird port | The gate discovers URLs from server output; if it does not, pin `gate.url` |
 | Hooks in Claude Code block edits | Re-run with `--unsafe` in a sandbox, or allow the tools in `--allowedTools` |
 | A check is wrong for this project | Change `.ui/project.json` — never add ignores inside the task |
+
+## Publishing this package
+
+`npm publish` on this account requires 2FA, so the release path is:
+
+```bash
+# one-off per major, from a machine logged in as the maintainer
+npm login
+npm publish --otp=<6-digit code>
+
+# after the first manual publish, configure npm trusted publishing
+# (npmjs.com → package → Settings → Trusted publisher → GitHub Actions,
+#  repository skeletorflet/ui-anything, workflow release.yml)
+```
+
+With trusted publishing configured, tagging is enough and no token is needed:
+
+```bash
+npm version patch          # bumps package.json + creates v0.1.1
+git push --follow-tags     # triggers .github/workflows/release.yml
+```
+
+The workflow re-runs the suite (including Playwright + axe), asserts that the tag
+matches `package.json`, publishes with `--provenance`, and opens a GitHub release.
+If you prefer a token, create a **granular access token with "bypass 2FA"** for
+this package only and store it as the `NPM_TOKEN` repository secret.
